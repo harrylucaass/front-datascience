@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be Fine - Formulário</title>
+    <link rel="stylesheet" href="style.css"> 
+</head>
+<body class="screen2-body">
+    
+    <div class="container screen2-container"> 
+        <div class="split-layout">
+            
+            <div class="left-panel">
+                <div class="star-circle">
+                    <img src="img/star 2.png" alt="Estrela" class="star-img"> 
+                </div>
+                <p class="message-text">
+                    – To continue, I need you to<br>
+                    fill out the fields on the side.
+                </p>
+            </div>
+
+            <div class="right-panel">
+                <h2 class="form-title">
+                    Please answer the fields<br>
+                    honestly<img src="img/heart.png" alt="Heart" class="heart-img">
+                </h2>
+                
+                <form class="form-fields" id="predict-form">
+                    
+                    <div class="input-group">
+                        <span class="visible-label">Name</span>
+                        <input type="text" id="campo01" name="name" placeholder=" ">
+                    </div>
+
+                    <div class="input-group">
+                        <span class="visible-label">Label 01</span>
+                        <input type="text" id="campo02" name="label01" placeholder=" ">
+                    </div>
+                    
+                    <div class="input-group">
+                        <span class="visible-label">Label 02</span>
+                        <input type="text" id="campo03" name="label02" placeholder=" ">
+                    </div>
+                    
+                    <div class="input-group">
+                        <span class="visible-label">Label 03</span>
+                        <input type="text" id="campo04" name="label03" placeholder=" ">
+                    </div>
+                    
+                    <div class="input-group">
+                        <span class="visible-label">Label 04</span>
+                        <input type="text" id="campo05" name="label04" placeholder=" ">
+                    </div>
+                    
+                    <button type="submit" class="send-btn">Send</button>
+                </form>
+
+                <!-- Aqui vamos mostrar o resultado -->
+                <pre id="resultado" style="margin-top: 20px; white-space: pre-wrap;"></pre>
+            </div>
+
+        </div>
+    </div>
+    
+    <header class="top-header">
+        <h1 class="logo">
+            <img src="img/star.png" alt="Be Fine Star" class="logo-star-img"> Be Fine
+        </h1>
+    </header>
+
+    <!-- SCRIPT que faz a chamada para o FastAPI -->
+    <script>
+      const form = document.getElementById("predict-form");
+      const resultadoEl = document.getElementById("resultado");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault(); // não recarregar a página
+
+        // Monta o objeto com os MESMOS nomes que você usou no notebook
+        const data = {
+          name: document.getElementById("campo01").value,
+          label01: document.getElementById("campo02").value,
+          label02: document.getElementById("campo03").value,
+          label03: document.getElementById("campo04").value,
+          label04: document.getElementById("campo05").value,
+        };
+
+        try {
+          resultadoEl.textContent = "Carregando predição...";
+
+          const response = await fetch("http://127.0.0.1:8000/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(data),
+          });
+
+          if (!response.ok) {
+            const text = await response.text();
+            resultadoEl.textContent = "Erro na API: " + response.status + " - " + text;
+            return;
+          }
+
+          const json = await response.json();
+
+          // Exibe prediction + probability bonitinho
+          resultadoEl.textContent =
+    "Prediction: " + json.prediction + "\n" +
+    "Probability: " + (json.probability * 100).toFixed(2) + "%";
+
+        ;
+
+
+        } catch (err) {
+          console.error(err);
+          resultadoEl.textContent = "Erro ao conectar com a API.";
+        }
+      });
+    </script>
+</body>
+</html>
